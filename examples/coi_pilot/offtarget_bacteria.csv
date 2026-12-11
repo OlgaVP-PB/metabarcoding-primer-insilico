@@ -1,0 +1,5 @@
+pair,bacterial_genomes_tested,genomes_with_clean_product,genomes_with_any_product,share_any
+A,296,0,1,0.003
+B,296,0,1,0.003
+C,296,8,22,0.074
+D,296,26,261,0.882

@@ -1,0 +1,7 @@
+id	direction	sequence	origin	note
+F1	forward	GGWACWGGWTGAACWGTWTAYCCYCC	mlCOIintF (Leray et al. 2013)	Winder lab baseline
+R1	reverse	TAAACTTCAGGGTGACCAAARAAYCA	dgHCO2198 (Meyer 2003)	Winder lab baseline
+F2	forward	CCHGAYATRGCHTTYCCHCG	BF3 (Elbrecht et al. 2019)	Insect Biome Atlas
+R2	reverse	TCDGGRTGNCCRAARAAYCA	BR2 (Elbrecht and Leese 2017)	Insect Biome Atlas
+F3	forward	GGWACWRGWTGRACWNTNTAYCCYCC	mlCOIintF-XT (Wangensteen et al. 2018), I->N	inosine-free
+R3	reverse	TANACYTCNGGRTGNCCRAARAAYCA	jgHCO2198 (Geller et al. 2013), I->N	inosine-free

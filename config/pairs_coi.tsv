@@ -1,0 +1,5 @@
+pair	forward	reverse	expected_insert_bp	note
+A	F1	R1	313	baseline
+B	F1	R3	313	jgHCO reverse
+C	F3	R3	313	Leray-XT inosine-free
+D	F2	R2	418	IBA insect set

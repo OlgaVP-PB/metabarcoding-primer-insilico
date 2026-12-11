@@ -1,0 +1,42 @@
+{
+  "project_name": "COI pilot, Planetary Biology eDNA call 2026",
+  "workdir": "work",
+  "primers": "config/primers_coi.tsv",
+  "pairs": "config/pairs_coi.tsv",
+
+  "target_gene_regex": "COX1|COI|CO1|cytochrome c oxidase subunit (I|1)",
+  "target_lineage": "Metazoa",
+  "flank_bp": 150,
+  "insert_tolerance_bp": 30,
+  "max_mismatches": 3,
+  "three_prime_zone": 4,
+
+  "organelle": "mitochondrion",
+  "ebp_bioprojects": ["PRJNA533106", "PRJEB40665", "PRJEB43510"],
+
+  "barcode_db": {
+    "name": "MIDORI2",
+    "zenodo_record": "22685700",
+    "zip_name": "MIDORI2_GB274_SINTAX.zip",
+    "member_regex": "LONGEST_NUC_.*_CO1_SINTAX",
+    "header_format": "sintax"
+  },
+  "forward_anchor_pairs": [["F1", "F2"], ["F3", "F2"]],
+  "anchor_tolerance_bp": 3,
+
+  "bacteria_groups": {
+    "Cyanobacteriota": 1117, "Alphaproteobacteria": 28211, "Gammaproteobacteria": 1236,
+    "Betaproteobacteriales": 206351, "Flavobacteriia": 117743, "Actinomycetota": 201174,
+    "Verrucomicrobiota": 74201, "Planctomycetota": 203682, "Bacteroidota": 976,
+    "Chloroflexota": 200795, "Bacillota": 1239, "Desulfobacterota": 200940
+  },
+  "bacteria_per_group": 25,
+  "offtarget_insert_range": [150, 700],
+  "offtarget_max_mismatches": 5,
+
+  "otu_identity": 0.97,
+  "national_checklist_gbif_dataset": "de8934f4-a136-481c-a87a-b0b202b80a31",
+  "national_checklist_name": "Dyntaxa (Sweden)",
+
+  "user_agent": "primer-insilico/1.0 (Planetary Biology, SciLifeLab)"
+}
