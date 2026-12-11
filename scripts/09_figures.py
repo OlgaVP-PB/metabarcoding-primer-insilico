@@ -61,17 +61,19 @@ for f, lab in [("offtarget_bacteria.csv", "Bacteria"), ("offtarget_nontarget_org
     if os.path.exists(path):
         d = pd.read_csv(path)
         if lab:
-            # sum over bacterial groups: one row per pair (records = chromosomes and plasmids)
-            d = d.groupby("pair", as_index=False)[["records_tested", "with_any_product"]].sum().assign(group=lab)
+            # sum over bacterial groups: one row per pair (units = genomes)
+            d = d.groupby("pair", as_index=False)[["tested", "with_any_product"]].sum().assign(group=lab)
         parts.append(d)
 if parts:
     d = pd.concat(parts)
-    d = d[d.records_tested >= 10]
+    d = d[d.tested >= 10]
     piv = d.pivot_table(index="group", columns="pair", values="with_any_product", aggfunc="sum") / \
-        d.pivot_table(index="group", columns="pair", values="records_tested", aggfunc="max")
+        d.pivot_table(index="group", columns="pair", values="tested", aggfunc="max")
     fig, ax = plt.subplots(figsize=(3.6, 0.32 * len(piv) + 1.4))
-    im = heat(ax, piv[list(pairs)].values, list(piv.index), list(pairs), "Records with a predicted product", cmap="magma")
-    fig.colorbar(im, ax=ax, orientation="horizontal", fraction=0.05, pad=0.05).set_label("Share (%)")
+    im = heat(ax, piv[list(pairs)].values, list(piv.index), list(pairs), "Genomes with a predicted product", cmap="magma")
+    cb = fig.colorbar(im, ax=ax, orientation="horizontal", fraction=0.05, pad=0.05)
+    cb.set_label("Share of genomes (%)")
+    cb.set_ticks([0, 0.5, 1], labels=["0", "50", "100"])
     fig.savefig(os.path.join(Fd, "offtarget.png"))
     plt.close(fig)
 print("figures in", Fd)

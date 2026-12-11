@@ -44,10 +44,13 @@ def scan(fasta, out):
     return s[s.st != "fail"]
 
 
-def products(s, recgroup):
-    """Per pair and group: records with any / clean product. Windowed search, never a full join."""
+def products(s, recgroup, recunit=None):
+    """Per pair and group: units (genomes, or records when recunit is None) with any / clean product.
+    Windowed search, never a full join."""
+    recunit = recunit or {k: k for k in recgroup}
+    unitgroup = {recunit[k]: g for k, g in recgroup.items()}
     rows = []
-    tested = pd.Series(recgroup).value_counts()
+    tested = pd.Series(unitgroup).value_counts()
     for name, (f, r, _) in pairs.items():
         Lf = len(seqs[f])
         F, R = s[s.primer == f], s[s.primer == r + "rc"]
@@ -62,15 +65,15 @@ def products(s, recgroup):
             for pos, fc in zip(g.pos.values, (g.st == "clean").values):
                 a, b = np.searchsorted(rp, pos + Lf + lo), np.searchsorted(rp, pos + Lf + hi, side="right")
                 if b > a:
-                    anyr.add(key[0])
+                    anyr.add(recunit.get(key[0], key[0]))
                     if fc and rc_[a:b].any():
-                        cleanr.add(key[0])
+                        cleanr.add(recunit.get(key[0], key[0]))
         for grp, n in tested.items():
-            recs = {k for k, v in recgroup.items() if v == grp}
-            rows.append({"group": grp, "records_tested": n, "pair": name,
+            recs = {u for u, v in unitgroup.items() if v == grp}
+            rows.append({"group": grp, "tested": n, "pair": name,
                          "with_clean_product": len(cleanr & recs), "with_any_product": len(anyr & recs)})
     out = pd.DataFrame(rows)
-    out["share_any"] = (out.with_any_product / out.records_tested).round(3)
+    out["share_any"] = (out.with_any_product / out.tested).round(3)
     return out
 
 
@@ -78,11 +81,13 @@ def products(s, recgroup):
 man = pd.read_csv(p(cfg, "ref", "bact", "bacteria_manifest.tsv"), sep="\t")
 org2grp = {" ".join(o.split()[:2]): g for o, g in zip(man.organism, man.group)}
 fa = p(cfg, "ref", "bact", "bacteria_sample.fna")
-rec2grp = {}
+rec2grp, rec2genome = {}, {}
 for h, _ in read_fasta(open(fa)):
     acc = h.split()[0].split(".")[0]
-    rec2grp[acc] = org2grp.get(" ".join(h.split()[1:3]), "unassigned")
-b = products(scan(fa, p(cfg, "inter", "sites_bacteria.tsv")), rec2grp)
+    org = " ".join(h.split()[1:3])
+    rec2grp[acc] = org2grp.get(org, "unassigned")
+    rec2genome[acc] = org  # chromosomes and plasmids of one genome count once
+b = products(scan(fa, p(cfg, "inter", "sites_bacteria.tsv")), rec2grp, rec2genome)
 b.to_csv(p(cfg, "results", "tables", "offtarget_bacteria.csv"), index=False)
 print(b.groupby("pair")[["with_any_product", "with_clean_product"]].sum())
 
