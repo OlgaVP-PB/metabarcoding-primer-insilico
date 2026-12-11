@@ -7,6 +7,7 @@ writes work/results/tables/offtarget_bacteria.csv and offtarget_nontarget_organe
 import glob
 import gzip
 import os
+import re
 import subprocess
 import sys
 
@@ -44,13 +45,13 @@ def scan(fasta, out):
     return s[s.st != "fail"]
 
 
-def products(s, recgroup, recunit=None):
+def products(s, recgroup, recunit=None, tested=None):
     """Per pair and group: units (genomes, or records when recunit is None) with any / clean product.
     Windowed search, never a full join."""
     recunit = recunit or {k: k for k in recgroup}
     unitgroup = {recunit[k]: g for k, g in recgroup.items()}
     rows = []
-    tested = pd.Series(unitgroup).value_counts()
+    tested = tested if tested is not None else pd.Series(unitgroup).value_counts()
     for name, (f, r, _) in pairs.items():
         Lf = len(seqs[f])
         F, R = s[s.primer == f], s[s.primer == r + "rc"]
@@ -84,10 +85,12 @@ fa = p(cfg, "ref", "bact", "bacteria_sample.fna")
 rec2grp, rec2genome = {}, {}
 for h, _ in read_fasta(open(fa)):
     acc = h.split()[0].split(".")[0]
-    org = " ".join(h.split()[1:3])
-    rec2grp[acc] = org2grp.get(org, "unassigned")
-    rec2genome[acc] = org  # chromosomes and plasmids of one genome count once
-b = products(scan(fa, p(cfg, "inter", "sites_bacteria.tsv")), rec2grp, rec2genome)
+    desc = " ".join(h.split()[1:])
+    rec2grp[acc] = org2grp.get(" ".join(h.split()[1:3]), "unassigned")
+    # one genome = organism + strain; its chromosomes and plasmids count once
+    rec2genome[acc] = re.split(r",| chromosome| plasmid| complete| genome", desc)[0].strip()
+# denominator from the manifest: genomes downloaded per group
+b = products(scan(fa, p(cfg, "inter", "sites_bacteria.tsv")), rec2grp, rec2genome, tested=man.group.value_counts())
 b.to_csv(p(cfg, "results", "tables", "offtarget_bacteria.csv"), index=False)
 print(b.groupby("pair")[["with_any_product", "with_clean_product"]].sum())
 
